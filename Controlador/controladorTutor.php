@@ -8,6 +8,21 @@ function responderTutor($datos, $codigo = 200) {
     exit();
 }
 
+function buscarUsuarioTutor(mysqli $conexion, string $correo): ?array {
+    $stmt = $conexion->prepare(
+        "SELECT id_usuario, correo, nombre, apellido_paterno, apellido_materno
+         FROM usuarios
+         WHERE LOWER(TRIM(correo)) = LOWER(?)
+         LIMIT 1"
+    );
+    $stmt->bind_param("s", $correo);
+    $stmt->execute();
+    $usuario = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return $usuario ?: null;
+}
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $transaccionActiva = false;
 
@@ -17,16 +32,36 @@ try {
     $opc = isset($_POST["opc"]) ? $_POST["opc"] : "";
 
     switch ($opc) {
+        case "buscar_usuario":
+            $correo = trim($_POST["correo_tutor"] ?? "");
+            if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 100) {
+                responderTutor(array("success" => false, "message" => "Ingresa un correo válido de máximo 100 caracteres."), 400);
+            }
+
+            $usuario = buscarUsuarioTutor($conexion, $correo);
+            if (!$usuario) {
+                responderTutor(array(
+                    "success" => false,
+                    "message" => "No existe una cuenta registrada con ese correo."
+                ), 404);
+            }
+
+            responderTutor(array(
+                "success" => true,
+                "usuario" => array(
+                    "correo" => $usuario["correo"],
+                    "nombre" => $usuario["nombre"],
+                    "apellido_paterno" => $usuario["apellido_paterno"],
+                    "apellido_materno" => $usuario["apellido_materno"]
+                )
+            ));
+
         case "create":
             $correo = trim($_POST["correo_tutor"] ?? "");
-            $nombre = trim($_POST["nom_tutor"] ?? "");
-            $apellidoPaterno = trim($_POST["app_tutor"] ?? "");
-            $apellidoMaterno = trim($_POST["apm_tutor"] ?? "");
             $telefono = trim($_POST["numtel_tutor"] ?? "");
             $direccion = trim($_POST["direccion"] ?? "");
 
-            if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || $nombre === ""
-                || $apellidoPaterno === "" || $apellidoMaterno === ""
+            if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 100
                 || $telefono === "" || $direccion === "") {
                 responderTutor(array("success" => false, "message" => "Completa todos los datos del tutor con valores válidos."), 400);
             }
@@ -37,30 +72,25 @@ try {
                 responderTutor(array("success" => false, "message" => "El correo ya está registrado como tutor."), 409);
             }
 
-            $usuarios = $db->read("usuarios", "LOWER(TRIM(correo)) = LOWER('$correoSeguro') LIMIT 1");
-            if (count($usuarios) === 0) {
+            $usuario = buscarUsuarioTutor($conexion, $correo);
+            if (!$usuario) {
                 responderTutor(array(
                     "success" => false,
                     "message" => "Primero registra una cuenta de usuario con este correo para poder vincularla como tutor."
                 ), 400);
             }
 
-            $idUsuario = (int)$usuarios[0]["id_usuario"];
+            $idUsuario = (int)$usuario["id_usuario"];
             $conexion->begin_transaction();
             $transaccionActiva = true;
-            $usuarioActualizado = $db->update("usuarios", array(
-                "nombre" => $nombre,
-                "apellido_paterno" => $apellidoPaterno,
-                "apellido_materno" => $apellidoMaterno
-            ), "id_usuario = " . $idUsuario);
             $tutorCreado = $db->create("tutor", array(
-                "correo_tutor" => $correo,
+                "correo_tutor" => $usuario["correo"],
                 "id_usuario" => (string)$idUsuario,
                 "numtel_tutor" => $telefono,
                 "direccion" => $direccion
             ));
 
-            if (!$usuarioActualizado || !$tutorCreado) {
+            if (!$tutorCreado) {
                 $conexion->rollback();
                 $transaccionActiva = false;
                 responderTutor(array("success" => false, "message" => "No se pudo registrar el tutor."), 500);
@@ -68,7 +98,16 @@ try {
 
             $conexion->commit();
             $transaccionActiva = false;
-            responderTutor(array("success" => true, "message" => "Tutor registrado correctamente."));
+            responderTutor(array(
+                "success" => true,
+                "message" => "Tutor registrado correctamente.",
+                "tutor" => array(
+                    "correo_tutor" => $usuario["correo"],
+                    "nom_tutor" => $usuario["nombre"],
+                    "app_tutor" => $usuario["apellido_paterno"],
+                    "apm_tutor" => $usuario["apellido_materno"]
+                )
+            ));
 
         case "listar":
             $sql = "SELECT

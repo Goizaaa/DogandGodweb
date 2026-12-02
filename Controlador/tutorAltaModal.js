@@ -44,6 +44,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     formTutor?.addEventListener("submit", async evento => {
         evento.preventDefault();
+        const usuarioTutor = await window.buscarCuentaTutor?.();
+        if (!usuarioTutor) {
+            formTutor.reportValidity();
+            return;
+        }
         if (!formTutor.reportValidity()) return;
 
         btnRegistrarTutor.disabled = true;
@@ -56,9 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const datos = await respuesta.json();
             if (!respuesta.ok || !datos.success) throw new Error(datos.message || "No se pudo registrar el tutor.");
 
+            const tutor = datos.tutor || {};
             tutorActual = {
-                correo: valores.get("correo_tutor"),
-                nombre: `${valores.get("nom_tutor")} ${valores.get("app_tutor")} ${valores.get("apm_tutor")}`.trim()
+                correo: tutor.correo_tutor || valores.get("correo_tutor"),
+                nombre: [tutor.nom_tutor, tutor.app_tutor, tutor.apm_tutor].filter(Boolean).join(" ")
             };
             formTutor.reset();
             actualizarTabla();

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Consultar Tutores</title>
-    <script src="../Controlador/cntrolTutor.js?v=20261123-1" defer></script>
+    <script src="../Controlador/cntrolTutor.js?v=20261202-1" defer></script>
     <script src="../Controlador/cntrolRelacion.js?v=20261123-1" defer></script>
-    <script src="../Controlador/tutorAltaModal.js?v=20261021-1" defer></script>
+    <script src="../Controlador/tutorAltaModal.js?v=20261202-1" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
     <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
 </head>
@@ -62,10 +62,11 @@
             <button class="tabla-modal-cerrar" type="button" data-cerrar-dialog="modal-nuevo-tutor" aria-label="Cerrar ventana">&times;</button>
         </div>
         <form class="tabla-modal-form" id="register-tutor-form" data-flujo-modal="true">
-            <div class="tabla-modal-campo"><label for="correoTutor">Correo electrónico</label><input type="email" name="correo_tutor" id="correoTutor" required></div>
-            <div class="tabla-modal-campo"><label for="nomTutor">Nombre del tutor</label><input type="text" name="nom_tutor" id="nomTutor" required></div>
-            <div class="tabla-modal-campo"><label for="appTutor">Apellido paterno</label><input type="text" name="app_tutor" id="appTutor" required></div>
-            <div class="tabla-modal-campo"><label for="apmTutor">Apellido materno</label><input type="text" name="apm_tutor" id="apmTutor" required></div>
+            <div class="tabla-modal-campo"><label for="correoTutor">Correo electrónico</label><input type="email" name="correo_tutor" id="correoTutor" maxlength="100" required></div>
+            <p id="estado-cuenta-tutor" role="status" aria-live="polite">Los nombres y apellidos se cargan desde la cuenta. Captura manualmente el teléfono y la dirección.</p>
+            <div class="tabla-modal-campo"><label for="nomTutor">Nombre del tutor</label><input type="text" name="nom_tutor" id="nomTutor" readonly></div>
+            <div class="tabla-modal-campo"><label for="appTutor">Apellido paterno</label><input type="text" name="app_tutor" id="appTutor" readonly></div>
+            <div class="tabla-modal-campo"><label for="apmTutor">Apellido materno</label><input type="text" name="apm_tutor" id="apmTutor" readonly></div>
             <div class="tabla-modal-campo"><label for="numtelTutor">Teléfono</label><input type="tel" name="numtel_tutor" id="numtelTutor" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
             <div class="tabla-modal-campo"><label for="direccionTutor">Dirección</label><input type="text" name="direccion" id="direccionTutor" required></div>
             <div class="tabla-modal-mensaje" id="mensaje-nuevo-tutor" role="status" aria-live="polite"></div>

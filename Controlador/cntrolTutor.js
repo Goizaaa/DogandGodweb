@@ -1,16 +1,93 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // ========== REGISTRAR TUTOR ==========
     const formTutor = document.querySelector("#register-tutor-form");
-    
+    const correoTutorInput = document.querySelector("#correoTutor");
+    const camposNombreTutor = {
+        nombre: document.querySelector("#nomTutor"),
+        apellidoPaterno: document.querySelector("#appTutor"),
+        apellidoMaterno: document.querySelector("#apmTutor")
+    };
+    const estadoCuentaTutor = document.querySelector("#estado-cuenta-tutor");
+    let correoBuscado = "";
+    let correoEnConsulta = "";
+    let consultaEnCurso = null;
+
+    const limpiarNombreTutor = () => {
+        Object.values(camposNombreTutor).forEach(campo => {
+            if (campo) campo.value = "";
+        });
+    };
+
+    const buscarCuentaTutor = async () => {
+        if (!correoTutorInput) return null;
+        const correo = correoTutorInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return null;
+        if (correoBuscado === correo) return true;
+        if (consultaEnCurso && correoEnConsulta === correo) return consultaEnCurso;
+
+        limpiarNombreTutor();
+        correoTutorInput.setCustomValidity("");
+        if (estadoCuentaTutor) estadoCuentaTutor.textContent = "Buscando cuenta…";
+
+        correoEnConsulta = correo;
+        consultaEnCurso = (async () => {
+            const valores = new FormData();
+            valores.append("opc", "buscar_usuario");
+            valores.append("correo_tutor", correo);
+
+            try {
+                const respuesta = await fetch("../Controlador/controladorTutor.php", {
+                    method: "POST",
+                    body: valores
+                });
+                const datos = await respuesta.json();
+                if (!respuesta.ok || !datos.success) {
+                    throw new Error(datos.message || "No se encontró una cuenta con ese correo.");
+                }
+
+                if (correoTutorInput.value.trim() !== correo) return null;
+                camposNombreTutor.nombre.value = datos.usuario.nombre || "";
+                camposNombreTutor.apellidoPaterno.value = datos.usuario.apellido_paterno || "";
+                camposNombreTutor.apellidoMaterno.value = datos.usuario.apellido_materno || "";
+                correoBuscado = correo;
+                if (estadoCuentaTutor) estadoCuentaTutor.textContent = "Nombre y apellidos cargados desde la cuenta.";
+                return datos.usuario;
+            } catch (error) {
+                if (correoTutorInput.value.trim() === correo) {
+                    limpiarNombreTutor();
+                    correoTutorInput.setCustomValidity(error.message);
+                    if (estadoCuentaTutor) estadoCuentaTutor.textContent = error.message;
+                }
+                return null;
+            } finally {
+                if (correoEnConsulta === correo) {
+                    correoEnConsulta = "";
+                    consultaEnCurso = null;
+                }
+            }
+        })();
+
+        return consultaEnCurso;
+    };
+
+    window.buscarCuentaTutor = buscarCuentaTutor;
+
+    correoTutorInput?.addEventListener("input", () => {
+        correoBuscado = "";
+        limpiarNombreTutor();
+        correoTutorInput.setCustomValidity("");
+        if (estadoCuentaTutor) estadoCuentaTutor.textContent = "";
+    });
+    correoTutorInput?.addEventListener("change", buscarCuentaTutor);
+
+    // ========== REGISTRAR TUTOR ==========
     if (formTutor && formTutor.dataset.flujoModal !== "true") {
-        formTutor.addEventListener("submit", (event) => {
+        formTutor.addEventListener("submit", async event => {
             event.preventDefault();
+            await buscarCuentaTutor();
+            if (!formTutor.reportValidity()) return;
 
             let errores = [];
             let correo = document.querySelector("#correoTutor").value.trim();
-            let nombre = document.querySelector("#nomTutor").value.trim();
-            let app = document.querySelector("#appTutor").value.trim();
-            let apm = document.querySelector("#apmTutor").value.trim();
             let telefono = document.querySelector("#numtelTutor").value.trim();
             let direccion = document.querySelector("#direccionTutor").value.trim();
 
@@ -20,9 +97,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 errores.push("El formato del correo no es válido");
             }
 
-            if (nombre === "") errores.push("El nombre es obligatorio");
-            if (app === "") errores.push("El apellido paterno es obligatorio");
-            if (apm === "") errores.push("El apellido materno es obligatorio");
             if (telefono === "") {
                 errores.push("El teléfono es obligatorio");
             } else if (!/^\d{10}$/.test(telefono)) {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrar Tutor</title>
-    <script src="../Controlador/cntrolTutor.js?v=20261123-1"></script>
+    <script src="../Controlador/cntrolTutor.js?v=20261202-1"></script>
     <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
 </head>
 <body class="vista-formularios">
@@ -14,16 +14,17 @@
     <main>
         <form class="register-form" id="register-tutor-form">
             <label>Correo Electrónico:</label>
-            <input type="email" name="correo_tutor" id="correoTutor" required>
+            <input type="email" name="correo_tutor" id="correoTutor" maxlength="100" required>
 
+            <p id="estado-cuenta-tutor" role="status" aria-live="polite">Los nombres y apellidos se cargan desde la cuenta. Captura manualmente el teléfono y la dirección.</p>
             <label>Nombre del tutor:</label>
-            <input type="text" name="nom_tutor" id="nomTutor" required>
+            <input type="text" name="nom_tutor" id="nomTutor" readonly>
 
             <label>Apellido Paterno:</label>
-            <input type="text" name="app_tutor" id="appTutor" required>
+            <input type="text" name="app_tutor" id="appTutor" readonly>
 
             <label>Apellido Materno:</label>
-            <input type="text" name="apm_tutor" id="apmTutor" required>
+            <input type="text" name="apm_tutor" id="apmTutor" readonly>
 
             <label>Teléfono:</label>
             <input type="text" name="numtel_tutor" id="numtelTutor" required>

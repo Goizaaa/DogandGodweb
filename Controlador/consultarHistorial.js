@@ -37,20 +37,38 @@ document.addEventListener("DOMContentLoaded", () => {
     function ocultarTodo() {
         [general, consultas, procedimientos, laboratorio, radiografias, ultrasonido]
             .forEach(seccion => {
-                if (seccion) seccion.style.display = "none";
+                if (seccion) seccion.hidden = true;
             });
     }
 
-    document.getElementById("btnGeneral").onclick = function () { ocultarTodo(); general.style.display = "block"; };
-    document.getElementById("btnConsultas").onclick = function () { ocultarTodo(); consultas.style.display = "block"; };
-    document.getElementById("btnProcedimientos").onclick = function () { ocultarTodo(); procedimientos.style.display = "block"; };
-    document.getElementById("btnLaboratorio").onclick = function () { ocultarTodo(); laboratorio.style.display = "block"; };
-    document.getElementById("btnRadiografias").onclick = function () { ocultarTodo(); radiografias.style.display = "block"; };
-    document.getElementById("btnUltrasonido").onclick = function (evento) {
-        evento.preventDefault();
+    const botonesSecciones = [
+        ["btnGeneral", general],
+        ["btnConsultas", consultas],
+        ["btnProcedimientos", procedimientos],
+        ["btnLaboratorio", laboratorio],
+        ["btnRadiografias", radiografias],
+        ["btnUltrasonido", ultrasonido]
+    ];
+
+    function mostrarSeccion(seccion, botonActivo) {
         ocultarTodo();
-        ultrasonido.style.display = "block";
-    };
+        seccion.hidden = false;
+        document.querySelectorAll(".historial-nav-lateral .nav-link").forEach(enlace => {
+            const activo = enlace === botonActivo;
+            enlace.classList.toggle("active", activo);
+            if (activo) enlace.setAttribute("aria-current", "page");
+            else enlace.removeAttribute("aria-current");
+        });
+    }
+
+    botonesSecciones.forEach(([idBoton, seccion]) => {
+        const boton = document.getElementById(idBoton);
+        boton?.addEventListener("click", evento => {
+            evento.preventDefault();
+            mostrarSeccion(seccion, boton);
+        });
+    });
+    mostrarSeccion(general, document.getElementById("btnGeneral"));
 
     const columnas = {
         general: ["nom_mascota", "nom_tutor", "especie", "raza", "fecha_adopcion", "peso_inicial", "sexo", "esterilizado", "telefono", "alergia", "NumMicrochip"],

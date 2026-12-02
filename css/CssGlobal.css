@@ -894,8 +894,55 @@ body :is(#btnNo, #btnCancelarModal, .btn-secondary, .btn-outline-dark):hover:not
 .vista-tablas.vista-inventario .inventario-filtros { max-width: none; }
 .vista-tablas.vista-inventario .inventario-filtros input { flex: 1 1 300px; }
 .vista-tablas.vista-inventario footer { padding: 8px 20px 24px; color: #7b8a9a; text-align: center; font-size: .82rem; }
+.historial-pagina-main {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  width: min(1240px, calc(100% - 40px));
+  margin: 30px auto 48px;
+}
+.historial-nav-lateral {
+  position: sticky;
+  top: 20px;
+  padding: 12px;
+  border: 1px solid #e3ebf3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(34, 69, 105, .08);
+}
+.historial-nav-lateral .nav { gap: 4px; }
+.historial-nav-lateral .nav-link {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #40566d;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.historial-nav-lateral .nav-link:hover,
+.historial-nav-lateral .nav-link:focus-visible { color: #1769aa; background: #f0f7fc; }
+.historial-nav-lateral .nav-link.active { color: #fff; background: #1769aa; }
+.historial-contenido { display: grid; min-width: 0; gap: 20px; }
+.historial-seccion {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e3ebf3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(34, 69, 105, .08);
+}
+.historial-seccion[hidden] { display: none; }
+.historial-seccion h2 { margin: 0 0 14px; color: #203b5b; font-size: 1.25rem; }
+.historial-seccion .tabla-contenedor { max-width: 100%; }
 @media (max-width: 760px) {
   .vista-tablas .tabla-pagina-main { width: calc(100% - 24px); gap: 14px; margin: 18px auto 30px; }
+  .historial-pagina-main { width: calc(100% - 24px); grid-template-columns: 1fr; gap: 14px; margin: 18px auto 30px; }
+  .historial-nav-lateral { position: static; }
+  .historial-nav-lateral .nav { flex-direction: row !important; flex-wrap: wrap; }
+  .historial-nav-lateral .nav-link { padding: 8px 10px; }
+  .historial-seccion { padding: 17px; }
   .vista-tablas .tabla-pagina-cabecera { align-items: flex-start; flex-direction: column; padding: 21px; }
   .vista-tablas .tabla-pagina-acciones { justify-content: flex-start; }
   .vista-tablas .tabla-filtros { align-items: stretch; flex-direction: column; padding: 16px; }

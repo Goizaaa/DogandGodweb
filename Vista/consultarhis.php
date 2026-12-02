@@ -8,9 +8,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
 
     <title>Consultar historial </title>
-    <script src="../Controlador/consultarHistorial.js?v=20261127-3" defer></script>
+    <script src="../Controlador/consultarHistorial.js?v=20261202-1" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
-    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261123-1">
+    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-1">
 </head>
 
 <body class="vista-tablas">
@@ -23,157 +23,151 @@
 
     </header>
 
-    <main>
+    <main class="historial-pagina-main">
 
-    <aside>
-    <!--nav bar laterial-->
-    <ul class="nav flex-column">
-  <li class="nav-item">
-    <a class="nav-link active" aria-current="page"  id="btnGeneral">Informacion General</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#" id="btnConsultas">Consultas realizadas</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#" id="btnProcedimientos">Procedimientos</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#" id="btnLaboratorio">Resultados de laboratorio</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#" id="btnRadiografias">Radiografías</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="#" id="btnUltrasonido">Ultrasonidos</a>
-  </li>
-  <li class="nav-item" >
-    <a class="nav-link" onclick="location.href='modificarhist.php'">Modificar</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" onclick="location.href='eliminarhist.php'">Eliminar</a>
-  </li>
-</ul>
-</aside>
-<!-- terrmina nav bar laterial-->
-      
+        <aside class="historial-nav-lateral">
+            <nav aria-label="Secciones del historial">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#informacionGeneral" id="btnGeneral">Información general</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#consultas" id="btnConsultas">Consultas realizadas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#procedimientos" id="btnProcedimientos">Procedimientos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#laboratorio" id="btnLaboratorio">Resultados de laboratorio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#radiografias" id="btnRadiografias">Radiografías</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#ultrasonido" id="btnUltrasonido">Ultrasonidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="eliminarhist.php">Eliminar</a></li>
+                </ul>
+            </nav>
+        </aside>
 
-        <section>
-            <article id="informacionGeneral">
+        <section class="historial-contenido">
+            <article class="historial-seccion" id="informacionGeneral">
                 <h2>Información General</h2>
-                <table id="tabla" class="table table-hover tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Nombre Mascota</th>
-                            <th>Nombre Tutor</th>
-                            <th>Especie</th>
-                            <th>Raza</th>
-                            <th>Fecha Nacimiento</th>
-                            <th>Peso (kg)</th>
-                            <th>Sexo</th>
-                            <th>Esterilizado</th>
-                            <th>Teléfono</th>
-                            <th>Alergias</th>
-                            <th>Microchip</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody> 
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tabla" class="table table-hover tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Nombre Mascota</th>
+                                <th>Nombre Tutor</th>
+                                <th>Especie</th>
+                                <th>Raza</th>
+                                <th>Fecha Nacimiento</th>
+                                <th>Peso (kg)</th>
+                                <th>Sexo</th>
+                                <th>Esterilizado</th>
+                                <th>Teléfono</th>
+                                <th>Alergias</th>
+                                <th>Microchip</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
 
-            <article id="consultas">
+            <article class="historial-seccion" id="consultas" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Consultas realizadas</h2>
                     <button class="btn-nuevo" type="button" id="btnRegistrarConsulta">Registrar consulta</button>
                 </div>
-                <table id="tablaConsultas" class="tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Peso (kg)</th>
-                            <th>Temperatura (°C)</th>
-                            <th>Frecuencia cardíaca</th>
-                            <th>Análisis clínicos</th>
-                            <th>Diagnóstico</th>
-                            <th>Medicamento</th>
-                            <th>Dosis</th>
-                            <th>Frecuencia de administración</th>
-                            <th>Fecha inicial</th>
-                            <th>Fecha final</th>
-                        </tr>
-                    </thead>
-                     <tbody></tbody>
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tablaConsultas" class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Peso (kg)</th>
+                                <th>Temperatura (°C)</th>
+                                <th>Frecuencia cardíaca</th>
+                                <th>Análisis clínicos</th>
+                                <th>Diagnóstico</th>
+                                <th>Medicamento</th>
+                                <th>Dosis</th>
+                                <th>Frecuencia de administración</th>
+                                <th>Fecha inicial</th>
+                                <th>Fecha final</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
 
-            <article id="procedimientos">
+            <article class="historial-seccion" id="procedimientos" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Procedimientos</h2>
                     <button class="btn-nuevo" type="button" data-abrir-modal="modalProcedimientos">Agregar</button>
                 </div>
-                <table id="tablaProcedimientos" class="tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Procedimiento</th>
-                            <th>Descripción</th>
-                            <th>Fecha</th>
-                        </tr>
-                    </thead>
-                     <tbody></tbody>
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tablaProcedimientos" class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Procedimiento</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
 
-            <article id="laboratorio">
+            <article class="historial-seccion" id="laboratorio" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Resultados de laboratorio</h2>
                     <button class="btn-nuevo" type="button" data-abrir-modal="modalLaboratorio">Agregar</button>
                 </div>
-                <table id="tablaLaboratorio" class="tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Análisis: </th>
-                            <th>Descripción</th>
-                            <th>Fecha</th>
-                            <th>Archivo</th>
-                        </tr>
-                    </thead>
-                     <tbody></tbody>
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tablaLaboratorio" class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Análisis:</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                                <th>Archivo</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
 
-            <article id="radiografias">
+            <article class="historial-seccion" id="radiografias" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Radiografías</h2>
                     <button class="btn-nuevo" type="button" data-abrir-modal="modalRadiografias">Agregar</button>
                 </div>
-                <table id="tablaRadiografias" class="tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Radiografía</th>
-                            <th>Descripción</th>
-                            <th>Fecha</th>
-                            <th>Archivo</th>
-                        </tr>
-                    </thead>
-                     <tbody></tbody>
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tablaRadiografias" class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Radiografía</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                                <th>Archivo</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
 
-            <article id="ultrasonido">
+            <article class="historial-seccion" id="ultrasonido" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Ultrasonidos</h2>
                     <button class="btn-nuevo" type="button" data-abrir-modal="modalUltrasonido">Agregar</button>
                 </div>
-                <table id="tablaUltrasonido" class="tabla-datos">
-                    <thead>
-                        <tr>
-                            <th>Ultrasonido</th>
-                            <th>Descripción</th>
-                            <th>Fecha</th>
-                        </tr>
-                    </thead>
-                     <tbody></tbody>
-                </table>
+                <div class="tabla-contenedor">
+                    <table id="tablaUltrasonido" class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Ultrasonido</th>
+                                <th>Descripción</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </article>
         </section>
         <input type="hidden" id="id_mascota" name="id_mascota">
