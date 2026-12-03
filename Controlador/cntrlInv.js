@@ -13,6 +13,54 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnAbrirAgregar = document.querySelector("#abrir-modal-agregar-producto");
     const btnCerrarAgregar = document.querySelector("#cerrar-modal-agregar-producto");
     const btnCancelarAgregar = document.querySelector("#cancelar-modal-agregar-producto");
+    const contenedorGrafica = document.querySelector("#donutchart");
+    let datosGrafica = [];
+    let graficasListas = false;
+
+    if (window.google?.charts && contenedorGrafica) {
+        google.charts.load("current", { packages: ["corechart"] });
+        google.charts.setOnLoadCallback(() => {
+            graficasListas = true;
+            dibujarGraficaInventario();
+        });
+    }
+
+    function dibujarGraficaInventario() {
+        if (!graficasListas || !contenedorGrafica) return;
+        const categorias = new Map();
+        datosGrafica.forEach(producto => {
+            const categoria = String(producto.categoria_prod || "Sin categoría").trim() || "Sin categoría";
+            const stock = Number(producto.stock_prod) || 0;
+            categorias.set(categoria, (categorias.get(categoria) || 0) + stock);
+        });
+
+        const filas = [...categorias.entries()].filter(([, stock]) => stock > 0);
+        if (!filas.length) {
+            contenedorGrafica.textContent = "No hay existencias para mostrar.";
+            return;
+        }
+
+        const datos = google.visualization.arrayToDataTable([
+            ["Categoría", "Unidades en existencia"],
+            ...filas
+        ]);
+        const grafica = new google.visualization.PieChart(contenedorGrafica);
+        grafica.draw(datos, {
+            title: "Unidades en existencia por categoría",
+            pieHole: 0.4,
+            width: contenedorGrafica.clientWidth,
+            height: 320,
+            chartArea: { width: "90%", height: "78%" },
+            legend: { position: "right" },
+            colors: ["#1769aa", "#1688b5", "#5b6ce8", "#18a999", "#f0a44b", "#b26ad4"]
+        });
+    }
+
+    let temporizadorRedimension = 0;
+    window.addEventListener("resize", () => {
+        window.clearTimeout(temporizadorRedimension);
+        temporizadorRedimension = window.setTimeout(dibujarGraficaInventario, 150);
+    });
 
     function cargarInventario(e) {
         if (e) e.preventDefault(); // Evita recargar la página
@@ -31,6 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .then(res => res.json())
         .then(datos => {
+            datosGrafica = Array.isArray(datos) ? datos : [];
+            dibujarGraficaInventario();
             if (tbody) {
                 tbody.innerHTML = "";   
             }

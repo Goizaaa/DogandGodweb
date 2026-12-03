@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Consultar citas | Dog&God</title>
-    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
+    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-6">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="../Controlador/cntrolCita.js?v=20261112-1" defer></script>
+    <script src="../Controlador/cntrolCita.js?v=20261202-9" defer></script>
 </head>
 <body class="vista-consultar-cita" data-vista="cliente">
     <header>
@@ -57,15 +57,16 @@
             </div>
             <form id="frmAgregarCita" class="formulario-agregar-cita">
                 <div class="campo-agregar-cita">
-                    <label for="fecha">Fecha:</label>
-                    <input type="date" id="fecha" name="fecha" min="<?= date('Y-m-d') ?>" required>
+                    <label for="fecha-visible">Fecha:</label>
+                    <input class="selector-fecha-calendario" type="date" id="fecha-visible" disabled aria-label="Fecha seleccionada en el calendario">
+                    <input type="hidden" id="fecha" name="fecha">
                 </div>
                 <div class="campo-agregar-cita">
                     <label for="hora">Hora:</label>
                     <select class="selector-horario-cita" id="hora" name="hora" required>
                         <option value="">Selecciona un horario</option>
                     </select>
-                    <small class="horario-ayuda">Atención de 09:00 a 15:40, con turnos cada 40 minutos.</small>
+                    <small class="horario-ayuda">Atención de 9:00 a. m. a 3:40 p. m., con turnos cada 40 minutos.</small>
                 </div>
                 <div class="campo-agregar-cita">
                     <label for="procedimiento">Procedimiento / Servicio:</label>
@@ -78,12 +79,12 @@
                     </select>
                 </div>
                 <div class="campo-agregar-cita">
-                    <label for="correo_tutor">Correo del Tutor:</label>
-                    <input type="email" id="correo_tutor" name="correo_tutor" placeholder="ejemplo@tutor.com" required>
-                </div>
-                <div class="campo-agregar-cita">
-                    <label for="correo_veterinario">Correo del Veterinario:</label>
-                    <input type="email" id="correo_veterinario" name="correo_veterinario" placeholder="ejemplo@vet.com" required>
+                    <label for="buscar-mascota">Buscar por nombre de mascota</label>
+                    <input type="search" id="buscar-mascota" placeholder="Escribe el nombre de la mascota" autocomplete="off">
+                    <label for="id_mascota">Mascotas y tutores</label>
+                    <select id="id_mascota" name="id_mascota" required>
+                        <option value="">Cargando mascotas…</option>
+                    </select>
                 </div>
                 <div class="modal-agregar-cita-acciones">
                     <button class="consultar-cita-agregar btn" type="submit" id="btnGuardarCita">Agendar cita</button>

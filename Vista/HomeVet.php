@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -7,6 +7,9 @@
     <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
     <meta name="generator" content="Hugo 0.88.1">
     <title> hOME</title>
+
+    <script src="https://www.gstatic.com/charts/loader.js" defer></script>
+    <script src="../Controlador/cntrlHomeVet.js?v=20261202-1" defer></script>
 
     <link rel="canonical" href="https://getbootstrap.com/docs/5.1/examples/carousel/">
 
@@ -82,7 +85,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
+      <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-7">
 </head>
   <body class="vista-carousel">
     
@@ -163,6 +166,24 @@
         </button>
       </div>
     </div>
+
+    <section class="home-graficas-resumen" aria-label="Resumen actual de inventario y citas">
+      <article class="home-grafica-panel" aria-labelledby="titulo-grafica-inventario-home">
+        <div class="home-grafica-cabecera">
+          <p>INVENTARIO</p>
+          <h2 id="titulo-grafica-inventario-home">Existencias por categoría</h2>
+        </div>
+        <div id="grafica-inventario-home" class="home-grafica-canvas" role="img" aria-label="Gráfica de dona con las existencias por categoría">Cargando inventario…</div>
+      </article>
+      <article class="home-grafica-panel" aria-labelledby="titulo-grafica-citas-home">
+        <div class="home-grafica-cabecera">
+          <p>AGENDA VETERINARIA</p>
+          <h2 id="titulo-grafica-citas-home">Citas de hoy</h2>
+          <span id="fecha-grafica-citas-home"></span>
+        </div>
+        <div id="grafica-citas-home" class="home-grafica-canvas" role="img" aria-label="Gráfica de dona con el resumen de citas de hoy">Cargando citas…</div>
+      </article>
+    </section>
 
     <div class="modal fade" id="modal-respaldo" tabindex="-1" aria-labelledby="titulo-modal-respaldo" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">

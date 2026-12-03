@@ -76,6 +76,8 @@ INSERT INTO `cita` VALUES ('C001','2026-03-10','10:00:00','Consulta General','ma
 /*!40000 ALTER TABLE `cita` ENABLE KEYS */;
 UNLOCK TABLES;
 
+ALTER TABLE `cita` ADD COLUMN `id_mascota` varchar(25) DEFAULT NULL AFTER `hora`;
+
 --
 -- Table structure for table `consulta`
 --
@@ -166,6 +168,10 @@ CREATE TABLE `mascota` (
   CONSTRAINT `mascota_tutor_FK` FOREIGN KEY (`correo_tutor`) REFERENCES `tutor` (`correo_tutor`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+ALTER TABLE `cita`
+  ADD KEY `cita_mascota_FK` (`id_mascota`),
+  ADD CONSTRAINT `cita_mascota_FK` FOREIGN KEY (`id_mascota`) REFERENCES `mascota` (`id_mascota`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Dumping data for table `mascota`

@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventario | Dog&amp;God</title>
-    <script src="../Controlador/cntrlInv.js?v=20261127-1" defer></script>
+    <script src="https://www.gstatic.com/charts/loader.js" defer></script>
+    <script src="../Controlador/cntrlInv.js?v=20261202-1" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
-    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261127-1">
+    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-1">
 </head>
 <body class="vista-tablas vista-inventario">
 
@@ -31,6 +32,15 @@
         <div class="tabla-pagina-acciones botones-editar-agregar">
             <button type="button" class="boton-agregar" id="abrir-modal-agregar-producto">Agregar producto</button>
         </div>
+    </section>
+
+    <section class="inventario-grafica" aria-labelledby="titulo-grafica-inventario">
+        <div>
+            <p class="tabla-pagina-eyebrow">EXISTENCIAS</p>
+            <h2 id="titulo-grafica-inventario">Inventario por categoría</h2>
+            <p>Distribución de unidades en los productos mostrados.</p>
+        </div>
+        <div id="donutchart" role="img" aria-label="Gráfica de dona de existencias por categoría">Cargando gráfica…</div>
     </section>
 
     <form class="tabla-filtros inventario-filtros" id="BuscarProducto" onsubmit="return false;">

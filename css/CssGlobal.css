@@ -206,8 +206,22 @@ body.vista-inicio-sesion {
 .vista-carousel .carousel-aviso { color: #111; background: rgba(121, 104, 104, .29); }
 .vista-carousel .home-titulo { padding: 10px; border: 2px solid #26364b; border-radius: 10px; }
 .vista-carousel .icono-home { object-fit: cover; }
+.vista-carousel .home-graficas-resumen { position: relative; left: 50%; display: grid; width: min(90vw, 1600px); grid-template-columns: repeat(2, minmax(0, 40vw)); justify-content: center; gap: 24px; margin: 0 0 38px; transform: translateX(-50%); }
+.vista-carousel .home-grafica-panel { min-width: 0; padding: 22px; border: 1px solid #e3ebf3; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgba(34, 69, 105, .08); text-align: left; }
+.vista-carousel .home-grafica-cabecera p { margin: 0 0 5px; color: #1683a8; font-size: .72rem; font-weight: 800; letter-spacing: .14em; }
+.vista-carousel .home-grafica-cabecera h2 { margin: 0; color: #203b5b; font-size: 1.25rem; font-weight: 700; }
+.vista-carousel .home-grafica-cabecera span { display: block; margin-top: 5px; color: #65758b; font-size: .9rem; }
+.vista-carousel .home-grafica-canvas { width: 100%; min-height: 340px; color: #65758b; text-align: center; }
+.vista-carousel .home-grafica-canvas > div { max-width: 100%; }
 @media (min-width: 768px) {
   .vista-carousel .bd-placeholder-img-lg { font-size: 3.5rem; }
+}
+@media (max-width: 900px) {
+  .vista-carousel .home-graficas-resumen { left: auto; width: 100%; grid-template-columns: 1fr; transform: none; }
+}
+@media (max-width: 560px) {
+  .vista-carousel .home-grafica-panel { padding: 17px; }
+  .vista-carousel .home-grafica-canvas { min-height: 300px; }
 }
 
 /* ==========================================================================
@@ -423,11 +437,11 @@ body.vista-inicio-sesion {
 .vista-consultar-cita .today-btn { padding: 9px 15px; border: 0; border-radius: 50px; color: #fff; background: linear-gradient(135deg, var(--cita-accent), #00b894); cursor: pointer; font-weight: 600; }
 .vista-consultar-cita .event-indicator { display: flex; align-items: center; gap: 7px; color: var(--cita-accent); font-size: .85rem; }
 .vista-consultar-cita .event-indicator i { font-size: .55rem; }
-.vista-consultar-cita .event-panel { max-width: 600px; height: fit-content; padding: 22px; }
+.vista-consultar-cita .event-panel { display: flex; max-width: none; height: auto; flex-direction: column; padding: 22px; }
 .vista-consultar-cita .event-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 2px solid #e5e9fb; }
 .vista-consultar-cita .event-date { color: var(--cita-primary); font-size: 1.35rem; font-weight: 700; }
 .vista-consultar-cita .event-icon { color: var(--cita-accent); font-size: 1.2rem; }
-.vista-consultar-cita .event-list { max-height: 350px; overflow-y: auto; }
+.vista-consultar-cita .event-list { min-height: 0; flex: 1 1 auto; max-height: none; overflow-y: auto; }
 .vista-consultar-cita .event-item { margin-bottom: 10px; border: 1px solid #e5e9f2; border-radius: 12px; background: #f5f7fa; box-shadow: 0 3px 10px rgba(0, 0, 0, .05); transition: background .2s ease, box-shadow .2s ease; }
 .vista-consultar-cita .event-item[open] { background: #fff; box-shadow: 0 8px 20px rgba(34, 54, 82, .12); }
 .vista-consultar-cita .event-summary { display: flex; align-items: center; gap: 12px; padding: 14px; cursor: pointer; list-style: none; }
@@ -443,7 +457,7 @@ body.vista-inicio-sesion {
 .vista-consultar-cita .event-details .cita-cancelar-btn { grid-column: 1 / -1; justify-self: start; }
 .vista-consultar-cita .no-events { padding: 28px 12px; color: var(--cita-text); text-align: center; }
 @media (min-width: 800px) {
-  .vista-consultar-cita .calendario-layout { flex-direction: row; align-items: flex-start; }
+  .vista-consultar-cita .calendario-layout { flex-direction: row; align-items: stretch; }
   .vista-consultar-cita .calendar-container { flex: 0 0 46%; }
   .vista-consultar-cita .event-panel { flex: 1; }
 }
@@ -468,6 +482,10 @@ body.vista-inicio-sesion {
 .vista-consultar-cita .consultar-cita-agregar { border-radius: 9px; background: #1769aa; }
 .vista-consultar-cita .consultar-cita-agregar:hover { color: #fff; background: #10568e; }
 .vista-consultar-cita .calendario-layout { gap: 22px; margin-top: 22px; }
+.vista-consultar-cita .citas-grafica-panel { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); align-items: center; gap: 18px; margin-top: 22px; padding: 22px; border: 1px solid #e7ebf2; border-radius: 14px; background: #fff; box-shadow: 0 8px 26px rgba(34, 54, 82, .08); }
+.vista-consultar-cita .citas-grafica-cabecera h2 { margin: 0; color: #26364b; font-size: 1.3rem; }
+.vista-consultar-cita .citas-grafica-cabecera p:not(.consultar-cita-eyebrow) { margin: 8px 0 0; color: #68778a; }
+.vista-consultar-cita #grafica-resumen-citas { width: 100%; min-height: 280px; color: #68778a; text-align: center; }
 .vista-consultar-cita .calendar-container, .vista-consultar-cita .event-panel { border: 1px solid #e7ebf2; border-radius: 14px; box-shadow: 0 8px 26px rgba(34, 54, 82, .08); }
 .vista-consultar-cita .calendar-header { padding: 20px 58px; background: linear-gradient(120deg, #1769aa, #5369c8); }
 .vista-consultar-cita .days { gap: 5px; }
@@ -487,8 +505,10 @@ body.vista-inicio-sesion {
 .vista-consultar-cita .formulario-agregar-cita { display: flex; flex-direction: column; gap: 16px; }
 .vista-consultar-cita .campo-agregar-cita { display: flex; flex-direction: column; gap: 6px; }
 .vista-consultar-cita .campo-agregar-cita label { color: #34465d; font-weight: 600; }
+.vista-consultar-cita .campo-agregar-cita-label { color: #34465d; font-weight: 600; }
 .vista-consultar-cita .campo-agregar-cita input, .vista-consultar-cita .campo-agregar-cita select { width: 100%; min-height: 44px; margin: 0; padding: 9px 11px; border: 1px solid #cfd8e5; border-radius: 8px; color: #26364b; background: #fff; font: inherit; }
 .vista-consultar-cita .campo-agregar-cita input:focus, .vista-consultar-cita .campo-agregar-cita select:focus { border-color: #1769aa; outline: 3px solid rgba(23, 105, 170, .15); }
+.vista-consultar-cita .selector-fecha-calendario:disabled { opacity: 1; color: #26364b; background: #fff; cursor: default; }
 .selector-horario-cita { border: 1px solid #cfd8e5; border-radius: 8px; color: #26364b; background: #fff; font: inherit; }
 .selector-horario-cita option:disabled { color: #a1aab7; background: #f0f2f5; }
 .horario-ayuda { display: block; margin-top: 6px; color: #68778a; font-size: .84rem; }
@@ -509,6 +529,7 @@ body.vista-inicio-sesion {
   .vista-consultar-cita .month-year { font-size: 1.1rem; }
   .vista-consultar-cita .days { gap: 1px; padding: 8px; }
   .vista-consultar-cita .event-panel { padding: 15px; }
+  .vista-consultar-cita .citas-grafica-panel { grid-template-columns: 1fr; padding: 17px; }
 }
 
 @media (max-width: 520px) {
@@ -898,6 +919,21 @@ body :is(#btnNo, #btnCancelarModal, .btn-secondary, .btn-outline-dark):hover:not
 .vista-tablas.vista-inventario .boton-agregar { border: 1px solid #1769aa; color: #fff; background: #1769aa; }
 .vista-tablas.vista-inventario .inventario-filtros { max-width: none; }
 .vista-tablas.vista-inventario .inventario-filtros input { flex: 1 1 300px; }
+.vista-tablas.vista-inventario .inventario-grafica {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 24px;
+  border: 1px solid #e3ebf3;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(34, 69, 105, .08);
+}
+.vista-tablas.vista-inventario .inventario-grafica h2 { margin: 0; color: #203b5b; font-size: 1.2rem; }
+.vista-tablas.vista-inventario .inventario-grafica p:not(.tabla-pagina-eyebrow) { margin: 7px 0 0; color: #65758b; }
+.vista-tablas.vista-inventario #donutchart { width: 100%; min-height: 280px; color: #65758b; text-align: center; }
 .vista-tablas.vista-inventario footer { padding: 8px 20px 24px; color: #7b8a9a; text-align: center; font-size: .82rem; }
 .historial-pagina-main {
   display: grid;
@@ -954,6 +990,7 @@ body :is(#btnNo, #btnCancelarModal, .btn-secondary, .btn-outline-dark):hover:not
   .vista-tablas .tabla-filtro-campo { min-width: 0; }
   .vista-tablas .tabla-filtros > label { margin: 0; }
   .vista-tablas.vista-inventario .inventario-filtros input { flex-basis: auto; }
+  .vista-tablas.vista-inventario .inventario-grafica { grid-template-columns: 1fr; padding: 18px; }
 }
 @media (max-width: 560px) {
   .tabla-paginacion { align-items: flex-start; flex-direction: column; }
