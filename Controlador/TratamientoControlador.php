@@ -5,27 +5,59 @@ class TratamientoControlador
 {
     public function registrar(PDO $conexion, string $idDiagnostico, array $datos): string
     {
-        $medicamento = trim($datos["nombre_medicamento"] ?? "");
-        $dosis = trim($datos["dosis"] ?? "");
-        $frecuencia = trim($datos["frecuencia_administracion"] ?? "");
         $fechaInicial = trim($datos["fecha_inicial"] ?? "");
         $fechaFinal = trim($datos["fecha_final"] ?? "");
-        $limitesValidos = $medicamento !== "" && $this->longitud($medicamento) <= 100
-            && $dosis !== "" && $this->longitud($dosis) <= 50
-            && $frecuencia !== "" && $this->longitud($frecuencia) <= 100;
-        if (!$limitesValidos || !$this->fechaValida($fechaInicial) || !$this->fechaValida($fechaFinal) || $fechaFinal < $fechaInicial) {
+        $medicamentos = $this->listaTexto($datos["nombre_medicamento"] ?? []);
+        $dosis = $this->listaTexto($datos["dosis"] ?? []);
+        $frecuencias = $this->listaTexto($datos["frecuencia_administracion"] ?? []);
+
+        if (count($medicamentos) === 0 || count($medicamentos) !== count($dosis) || count($medicamentos) !== count($frecuencias)) {
+            throw new InvalidArgumentException("Completa medicamento, dosis y frecuencia para cada tratamiento.");
+        }
+
+        foreach ($medicamentos as $indice => $medicamento) {
+            if ($medicamento === "" || $this->longitud($medicamento) > 100
+                || $dosis[$indice] === "" || $this->longitud($dosis[$indice]) > 50
+                || $frecuencias[$indice] === "" || $this->longitud($frecuencias[$indice]) > 100) {
+                throw new InvalidArgumentException("Revisa medicamento, dosis y frecuencia de cada tratamiento.");
+            }
+        }
+
+        if (!$this->fechaValida($fechaInicial) || !$this->fechaValida($fechaFinal) || $fechaFinal < $fechaInicial) {
             throw new InvalidArgumentException("Revisa medicamento, dosis, frecuencia y vigencia del tratamiento.");
         }
 
-        $idTratamiento = "TRAT-" . strtoupper(bin2hex(random_bytes(12)));
-        (new TratamientoModelo())->crear($conexion, $idTratamiento, $idDiagnostico, [
-            "nombre_medicamento" => $medicamento,
-            "dosis" => $dosis,
-            "frecuencia_administracion" => $frecuencia,
-            "fecha_inicial" => $fechaInicial,
-            "fecha_final" => $fechaFinal
-        ]);
-        return $idTratamiento;
+        $modelo = new TratamientoModelo();
+        $primerIdTratamiento = "";
+        foreach ($medicamentos as $indice => $medicamento) {
+            $idTratamiento = "TRAT-" . strtoupper(bin2hex(random_bytes(12)));
+            $modelo->crear($conexion, $idTratamiento, $idDiagnostico, [
+                "nombre_medicamento" => $medicamento,
+                "dosis" => $dosis[$indice],
+                "frecuencia_administracion" => $frecuencias[$indice],
+                "fecha_inicial" => $fechaInicial,
+                "fecha_final" => $fechaFinal
+            ]);
+            if ($primerIdTratamiento === "") {
+                $primerIdTratamiento = $idTratamiento;
+            }
+        }
+
+        return $primerIdTratamiento;
+    }
+
+    private function listaTexto($valor): array
+    {
+        if (!is_array($valor)) {
+            $valor = [$valor];
+        }
+
+        return array_map(
+            static function ($item): string {
+                return is_string($item) ? trim($item) : "";
+            },
+            array_values($valor)
+        );
     }
 
     private function fechaValida(string $fecha): bool

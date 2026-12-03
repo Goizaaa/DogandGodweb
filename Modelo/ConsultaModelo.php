@@ -30,8 +30,8 @@ class ConsultaModelo
                 FROM consulta c
                 LEFT JOIN diagnostico d ON d.id_diagnostico = c.id_diagnostico
                 LEFT JOIN tratamiento t
-                    ON t.id_tratamiento = c.id_tratamiento
-                    OR (c.id_tratamiento IS NULL AND t.id_diagnostico = c.id_diagnostico)
+                    ON t.id_diagnostico = c.id_diagnostico
+                    OR t.id_tratamiento = c.id_tratamiento
                 WHERE c.id_mascota = :mascota
                 ORDER BY c.fecha DESC, c.id_consulta DESC";
         $stmt = $conexion->prepare($sql);
