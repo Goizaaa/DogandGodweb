@@ -8,9 +8,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
 
     <title>Consultar historial </title>
-    <script src="../Controlador/consultarHistorial.js?v=20261202-1" defer></script>
+    <script src="../Controlador/consultarHistorial.js?v=20261202-2" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
-    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-1">
+    <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-2">
 </head>
 
 <body class="vista-tablas">
@@ -68,6 +68,7 @@
             <article class="historial-seccion" id="consultas" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Consultas realizadas</h2>
+                    <button class="btn-nuevo" type="button" id="btnPdfConsultas">Descargar PDF</button>
                     <button class="btn-nuevo" type="button" id="btnRegistrarConsulta">Registrar consulta</button>
                 </div>
                 <div class="tabla-contenedor">
@@ -333,16 +334,6 @@
         </form>
     </dialog>
 
-    <script>
-        // Obtener el ID de la mascota (puede venir de la URL o del campo hidden)
-        const urlParams = new URLSearchParams(window.location.search);
-        const idMascota = urlParams.get('id_mascota') || document.getElementById("id_mascota")?.value || "id_mascota";
-        
-        // Guardar el ID en localStorage para usarlo en modificarhist.html
-        localStorage.setItem("id_mascota_editar", idMascota);
-        
-        console.log("ID de mascota guardado en localStorage:", idMascota);
-    </script>
 </body>
 
 </html>

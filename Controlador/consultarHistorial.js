@@ -79,6 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ultrasonido: ["nombre", "descripcion", "fecha"]
     };
 
+    let datosMascotaActual = null;
+let listaConsultasActual = [];
+
     function abrirEdicionMascota(mascota) {
         if (!formularioEditarMascota || !modalEditarMascota) return;
         formularioEditarMascota.reset();
@@ -123,6 +126,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 tablaDestino.appendChild(fila);
                 return;
             }
+
+            if (opc === "general") datosMascotaActual = datos[0];
+            if (opc === "consultas") listaConsultasActual = datos;
 
             datos.forEach(obj => {
                 const fila = document.createElement("tr");
@@ -287,5 +293,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 guardar.disabled = false;
             }
         });
+    });
+
+    document.getElementById("btnPdfConsultas")?.addEventListener("click", () => {
+        if (!datosMascotaActual) {
+            alert("No se han cargado los datos de la mascota.");
+            return;
+        }
+    
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "../Controlador/reporteConsultasPdf.php";
+        form.target = "_blank";
+    
+        const inputMascota = document.createElement("input");
+        inputMascota.type = "hidden";
+        inputMascota.name = "mascota";
+        inputMascota.value = JSON.stringify(datosMascotaActual);
+    
+        const inputConsultas = document.createElement("input");
+        inputConsultas.type = "hidden";
+        inputConsultas.name = "consultas";
+        inputConsultas.value = JSON.stringify(listaConsultasActual);
+    
+        form.appendChild(inputMascota);
+        form.appendChild(inputConsultas);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
     });
 });
