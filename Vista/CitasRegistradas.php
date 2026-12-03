@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Citas registradas | Dog&amp;God</title>
-    <script src="../Controlador/citasRegistradas.js?v=20261112-1" defer></script>
+    <script src="../Controlador/citasRegistradas.js?v=20261202-1" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
     <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
 </head>
@@ -36,8 +36,8 @@
                         <th>Fecha</th>
                         <th>Hora</th>
                         <th>Procedimiento</th>
-                        <th>Correo Tutor</th>
-                        <th>Correo Veterinario</th>
+                        <th>Mascota</th>
+                        <th>Tutor</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>

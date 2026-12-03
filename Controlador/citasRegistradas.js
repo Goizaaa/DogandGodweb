@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
         tabla.appendChild(fila);
     };
 
+    const formatoHora12 = hora => {
+        const coincidencia = String(hora || "").match(/^(\d{1,2}):(\d{2})/);
+        if (!coincidencia) return "—";
+        const horas24 = Number(coincidencia[1]);
+        return `${horas24 % 12 || 12}:${coincidencia[2]} ${horas24 < 12 ? "a. m." : "p. m."}`;
+    };
+
     const cargarCitas = () => {
         const valores = new FormData();
         valores.append("opc", "listar");
@@ -30,8 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 citas.forEach(cita => {
                     const fila = document.createElement("tr");
-                    [cita.id_cita, cita.fecha, String(cita.hora || "").slice(0, 5), cita.procedimiento,
-                        cita.correo_tutor, cita.correo_veterinario].forEach(valor => {
+                    [cita.id_cita, cita.fecha, formatoHora12(cita.hora), cita.procedimiento,
+                        cita.nom_mascota, cita.nom_tutor].forEach(valor => {
                         const celda = document.createElement("td");
                         celda.textContent = valor || "—";
                         fila.appendChild(celda);

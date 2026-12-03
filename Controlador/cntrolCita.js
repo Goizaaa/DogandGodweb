@@ -7,8 +7,12 @@
     const todayBtn = document.getElementById("today-btn");
     const eventDateEl = document.getElementById("event-date");
     const eventListEl = document.getElementById("event-list");
+    const graficaCitasEl = document.getElementById("grafica-resumen-citas");
     const fechaCitaInput = document.getElementById("fecha");
+    const fechaVisualEl = document.getElementById("fecha-visible");
     const horaCitaSelect = document.getElementById("hora");
+    const buscarMascotaInput = document.getElementById("buscar-mascota");
+    const mascotaSelect = document.getElementById("id_mascota");
     const modalAgregarCita = document.getElementById("modal-agregar-cita");
     const abrirModalCitaBtn = document.getElementById("abrir-modal-cita");
     const cerrarModalCitaBtn = document.getElementById("cerrar-modal-cita");
@@ -16,6 +20,9 @@
     const vistaCliente = document.body.dataset.vista === "cliente";
 
     let citas = [];
+    let mascotas = [];
+    let mascotasCargadas = false;
+    let graficasListas = false;
     let currentDate = new Date();
     currentDate.setDate(1);
     let selectedDate = null;
@@ -29,6 +36,131 @@
         horariosAtencion.push(`${hora}:${minuto}`);
     }
 
+    function formatoHora12(hora) {
+        const coincidencia = String(hora || "").match(/^(\d{1,2}):(\d{2})/);
+        if (!coincidencia) return "Sin hora";
+        const horas24 = Number(coincidencia[1]);
+        const horas12 = horas24 % 12 || 12;
+        const periodo = horas24 < 12 ? "a. m." : "p. m.";
+        return `${horas12}:${coincidencia[2]} ${periodo}`;
+    }
+
+    function pintarMascotas(filtro = "") {
+        if (!mascotaSelect) return;
+        const busqueda = filtro.trim().toLocaleLowerCase("es-MX");
+        const seleccionAnterior = mascotaSelect.value;
+        const coincidencias = mascotas.filter(mascota =>
+            String(mascota.nom_mascota || "").toLocaleLowerCase("es-MX").includes(busqueda)
+        );
+        mascotaSelect.replaceChildren(new Option("Selecciona una mascota", ""));
+
+        if (!coincidencias.length) {
+            const mensaje = !mascotasCargadas
+                ? "Cargando mascotas…"
+                : (mascotas.length ? "No se encontraron mascotas" : "No hay mascotas registradas");
+            mascotaSelect.add(new Option(mensaje, ""));
+            return;
+        }
+
+        coincidencias.forEach(mascota => {
+            const nombre = mascota.nom_mascota || "Mascota sin nombre";
+            const tutor = mascota.nom_tutor || "Sin tutor registrado";
+            mascotaSelect.add(new Option(`${nombre} · Tutor: ${tutor}`, mascota.id_mascota));
+        });
+        if (coincidencias.some(mascota => String(mascota.id_mascota) === seleccionAnterior)) {
+            mascotaSelect.value = seleccionAnterior;
+        }
+    }
+
+    async function cargarMascotas() {
+        if (!mascotaSelect) return;
+        try {
+            const respuesta = await fetch("../Modelo/modelomascotq.php");
+            if (!respuesta.ok) throw new Error("No se pudo consultar la lista de mascotas.");
+            const datos = await respuesta.json();
+            if (!Array.isArray(datos)) throw new Error("La lista de mascotas no tiene un formato válido.");
+            mascotas = datos;
+            mascotasCargadas = true;
+            pintarMascotas(buscarMascotaInput?.value || "");
+        } catch (error) {
+            console.error("Error al cargar las mascotas:", error);
+            mascotasCargadas = true;
+            mascotaSelect.replaceChildren(new Option("No se pudo cargar la lista de mascotas", ""));
+        }
+    }
+
+    buscarMascotaInput?.addEventListener("input", () => pintarMascotas(buscarMascotaInput.value));
+    cargarMascotas();
+
+    if (window.google?.charts && graficaCitasEl) {
+        google.charts.load("current", { packages: ["corechart"] });
+        google.charts.setOnLoadCallback(() => {
+            graficasListas = true;
+            if (selectedDate) dibujarGraficaCitas(selectedDate);
+        });
+    }
+
+    function dibujarGraficaCitas(date) {
+        if (!graficaCitasEl) return;
+        if (!date) {
+            graficaCitasEl.textContent = "Selecciona un día para ver la gráfica.";
+            return;
+        }
+        if (!graficasListas) {
+            graficaCitasEl.textContent = "Cargando gráfica…";
+            return;
+        }
+
+        const clave = claveFecha(date);
+        const hoy = claveFecha(new Date());
+        const minutosAhora = new Date().getHours() * 60 + new Date().getMinutes();
+        const citasDelDia = citasPorFecha().get(clave) || [];
+        const horasOcupadas = new Set(citasDelDia
+            .map(cita => String(cita.hora || "").slice(0, 5))
+            .filter(hora => horariosAtencion.includes(hora)));
+        const citasPasadas = citasDelDia.filter(cita => {
+            if (clave < hoy) return true;
+            if (clave > hoy) return false;
+            const coincidenciaHora = String(cita.hora || "").match(/^(\d{1,2}):(\d{2})/);
+            if (!coincidenciaHora) return false;
+            const minutosCita = Number(coincidenciaHora[1]) * 60 + Number(coincidenciaHora[2]);
+            return minutosCita <= minutosAhora;
+        }).length;
+        const citasPendientes = citasDelDia.length - citasPasadas;
+        const horariosLibres = Math.max(0, horariosAtencion.length - horasOcupadas.size);
+        const datos = google.visualization.arrayToDataTable([
+            ["Estado", "Cantidad"],
+            ["Citas pendientes", citasPendientes],
+            ["Horas libres", horariosLibres],
+            ["Citas que ya pasaron", citasPasadas]
+        ]);
+        const grafica = new google.visualization.PieChart(graficaCitasEl);
+        grafica.draw(datos, {
+            title: "Estado de las citas",
+            pieHole: 0.4,
+            width: graficaCitasEl.clientWidth,
+            height: 330,
+            chartArea: { width: "90%", height: "75%" },
+            legend: { position: "bottom" },
+            pieSliceText: "value",
+            colors: ["#e7a83e", "#18a999", "#6c5ce7"]
+        });
+    }
+
+    let temporizadorRedimensionGrafica = 0;
+    window.addEventListener("resize", () => {
+        window.clearTimeout(temporizadorRedimensionGrafica);
+        temporizadorRedimensionGrafica = window.setTimeout(() => {
+            if (selectedDate) dibujarGraficaCitas(selectedDate);
+        }, 150);
+    });
+    window.setInterval(() => {
+        if (selectedDate && claveFecha(selectedDate) === claveFecha(new Date())) {
+            dibujarGraficaCitas(selectedDate);
+        }
+        if (modalAgregarCita?.open) cargarCitas();
+    }, 60000);
+
     function claveFecha(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -40,10 +172,24 @@
         if (!fechaCitaInput) return;
         const hoy = claveFecha(new Date());
         fechaCitaInput.min = hoy;
+        if (fechaVisualEl) fechaVisualEl.min = hoy;
         if (fechaCitaInput.value && fechaCitaInput.value < hoy) {
             fechaCitaInput.value = "";
+            if (fechaVisualEl) fechaVisualEl.value = "";
             actualizarHorariosDisponibles();
         }
+    }
+
+    function sincronizarFechaFormulario(date) {
+        if (!fechaCitaInput) return;
+        if (!date) {
+            fechaCitaInput.value = "";
+            if (fechaVisualEl) fechaVisualEl.value = "";
+        } else {
+            fechaCitaInput.value = claveFecha(date);
+            if (fechaVisualEl) fechaVisualEl.value = claveFecha(date);
+        }
+        actualizarHorariosDisponibles();
     }
 
     function fechaDeCita(fecha) {
@@ -62,6 +208,9 @@
                 return fecha && claveFecha(fecha) === fechaSeleccionada;
             })
             .map(cita => String(cita.hora || "").slice(0, 5)));
+        const hoy = claveFecha(new Date());
+        const minutosAhora = new Date().getHours() * 60 + new Date().getMinutes();
+        const noDisponibles = new Set(ocupadas);
 
         horaCitaSelect.replaceChildren();
         const indicacion = document.createElement("option");
@@ -72,12 +221,17 @@
         horariosAtencion.forEach(hora => {
             const opcion = document.createElement("option");
             opcion.value = hora;
-            opcion.disabled = ocupadas.has(hora);
-            opcion.textContent = opcion.disabled ? `${hora} · Ocupado` : hora;
+            const [horas, minutos] = hora.split(":").map(Number);
+            const yaPaso = fechaSeleccionada === hoy && horas * 60 + minutos <= minutosAhora;
+            if (yaPaso) noDisponibles.add(hora);
+            opcion.disabled = noDisponibles.has(hora);
+            opcion.textContent = ocupadas.has(hora)
+                ? `${formatoHora12(hora)} · Ocupado`
+                : (yaPaso ? `${formatoHora12(hora)} · No disponible (hora pasada)` : formatoHora12(hora));
             horaCitaSelect.appendChild(opcion);
         });
 
-        if (seleccionAnterior && !ocupadas.has(seleccionAnterior)) horaCitaSelect.value = seleccionAnterior;
+        if (seleccionAnterior && !noDisponibles.has(seleccionAnterior)) horaCitaSelect.value = seleccionAnterior;
         else horaCitaSelect.value = "";
     }
 
@@ -103,6 +257,7 @@
     function mostrarCitas(date) {
         const clave = claveFecha(date);
         eventDateEl.textContent = formatoFecha.format(date);
+        dibujarGraficaCitas(date);
         eventListEl.replaceChildren();
         const delDia = citasPorFecha().get(clave) || [];
         if (!delDia.length) {
@@ -119,7 +274,7 @@
             punto.setAttribute("aria-hidden", "true");
             const hora = document.createElement("span");
             hora.className = "event-time";
-            hora.textContent = cita.hora || "Sin hora";
+            hora.textContent = formatoHora12(cita.hora);
             const procedimiento = document.createElement("strong");
             procedimiento.className = "event-procedure";
             procedimiento.textContent = cita.procedimiento || "Cita veterinaria";
@@ -130,10 +285,10 @@
             [
                 ["ID cita", cita.id_cita],
                 ["Fecha", cita.fecha],
-                ["Hora", cita.hora],
+                ["Hora", formatoHora12(cita.hora)],
                 ["Procedimiento", cita.procedimiento],
-                ["Correo tutor", cita.correo_tutor],
-                ["Correo veterinario", cita.correo_veterinario]
+                ["Mascota", cita.nom_mascota],
+                ["Tutor", cita.nom_tutor]
             ].forEach(([etiqueta, valor]) => {
                 const campo = document.createElement("p");
                 const nombre = document.createElement("strong");
@@ -169,7 +324,7 @@
         lista.className = "horarios-ocupados-lista";
         ocupadas.forEach(hora => {
             const item = document.createElement("li");
-            item.textContent = `${hora} · Ocupado`;
+            item.textContent = `${formatoHora12(hora)} · Ocupado`;
             lista.appendChild(item);
         });
         eventListEl.appendChild(lista);
@@ -209,6 +364,7 @@
             boton.addEventListener("click", () => {
                 selectedDate = fecha;
                 currentDate = new Date(fecha.getFullYear(), fecha.getMonth(), 1);
+                sincronizarFechaFormulario(fecha);
                 renderCalendar();
                 if (vistaCliente) mostrarHorariosOcupados(fecha);
                 else mostrarCitas(fecha);
@@ -220,7 +376,7 @@
     function cargarCitas() {
         const valores = new FormData();
         valores.append("opc", vistaCliente ? "disponibilidad" : "listar");
-        fetch("../Controlador/ControladorCita.php", { method: "POST", body: valores })
+        return fetch("../Controlador/ControladorCita.php", { method: "POST", body: valores })
             .then(respuesta => {
                 if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
                 return respuesta.json();
@@ -241,11 +397,13 @@
                     if (vistaCliente) mostrarHorariosOcupados(selectedDate);
                     else mostrarCitas(selectedDate);
                 }
+                return true;
             })
             .catch(error => {
                 console.error("Error al cargar citas:", error);
                 limpiarEventos("Error al cargar las citas: " + error.message);
                 renderCalendar();
+                return false;
             });
     }
 
@@ -294,6 +452,8 @@
         currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
         selectedDate = null;
         eventDateEl.textContent = "Selecciona una fecha";
+        sincronizarFechaFormulario(null);
+        dibujarGraficaCitas(null);
         limpiarEventos(vistaCliente ? "Selecciona un día para consultar los horarios ocupados." : "Selecciona un día para ver las citas agendadas.");
         renderCalendar();
     });
@@ -301,6 +461,8 @@
         currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
         selectedDate = null;
         eventDateEl.textContent = "Selecciona una fecha";
+        sincronizarFechaFormulario(null);
+        dibujarGraficaCitas(null);
         limpiarEventos(vistaCliente ? "Selecciona un día para consultar los horarios ocupados." : "Selecciona un día para ver las citas agendadas.");
         renderCalendar();
     });
@@ -308,6 +470,7 @@
         const hoy = new Date();
         currentDate = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
         selectedDate = hoy;
+        sincronizarFechaFormulario(hoy);
         renderCalendar();
         if (vistaCliente) mostrarHorariosOcupados(hoy);
         else mostrarCitas(hoy);
@@ -316,9 +479,21 @@
     actualizarFechaMinima();
     if (modalAgregarCita && abrirModalCitaBtn) abrirModalCitaBtn.addEventListener("click", () => {
         actualizarFechaMinima();
+        if (!selectedDate) {
+            Swal.fire({ icon: "info", text: "Primero selecciona la fecha en el calendario." });
+            return;
+        }
+        if (claveFecha(selectedDate) < claveFecha(new Date())) {
+            Swal.fire({ icon: "error", text: "Selecciona una fecha actual o futura en el calendario." });
+            return;
+        }
+        frmAgregarCita?.reset();
+        if (buscarMascotaInput) buscarMascotaInput.value = "";
+        pintarMascotas("");
+        sincronizarFechaFormulario(selectedDate);
         modalAgregarCita.showModal();
+        cargarCitas();
     });
-    if (fechaCitaInput) fechaCitaInput.addEventListener("change", actualizarHorariosDisponibles);
     [cerrarModalCitaBtn, cancelarModalCitaBtn].forEach(boton => {
         if (boton && modalAgregarCita) boton.addEventListener("click", () => modalAgregarCita.close());
     });
@@ -333,6 +508,13 @@
         const hoy = claveFecha(new Date());
         if (!fechaValor || fechaValor < hoy) {
             Swal.fire({ icon: "error", text: "No puedes agendar una cita en una fecha pasada." });
+            return;
+        }
+        const horaValor = String(valores.get("hora") || "");
+        const minutosSeleccionados = horaValor.split(":").map(Number);
+        if (fechaValor === hoy && minutosSeleccionados[0] * 60 + minutosSeleccionados[1] <= new Date().getHours() * 60 + new Date().getMinutes()) {
+            actualizarHorariosDisponibles();
+            Swal.fire({ icon: "error", text: "Ese horario ya pasó. Selecciona una hora disponible." });
             return;
         }
         const fechaAgendada = fechaDeCita(valores.get("fecha"));
@@ -357,14 +539,19 @@
                 }
                 modalAgregarCita.close();
                 frmAgregarCita.reset();
+                if (buscarMascotaInput) buscarMascotaInput.value = "";
+                pintarMascotas("");
                 if (fechaAgendada) {
                     selectedDate = fechaAgendada;
                     currentDate = new Date(fechaAgendada.getFullYear(), fechaAgendada.getMonth(), 1);
+                    sincronizarFechaFormulario(fechaAgendada);
                 }
                 cargarCitas();
                 Swal.fire({ icon: "success", text: datos.message || "Cita agendada correctamente." });
             })
-            .catch(error => {
+            .catch(async error => {
+                await cargarCitas();
+                actualizarHorariosDisponibles();
                 Swal.fire({ icon: "error", text: error.message || "Ocurrió un error al procesar la solicitud." });
                 console.error("Error al agendar cita:", error);
             });

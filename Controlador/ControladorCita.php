@@ -31,12 +31,40 @@ try {
                 break;
             }
 
-            if ($fecha < (new DateTimeImmutable('today'))->format('Y-m-d')) {
+            $ahoraMexico = new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City'));
+            if ($fecha < $ahoraMexico->format('Y-m-d')) {
                 http_response_code(400);
                 echo json_encode(array(
                     "success" => false,
                     "message" => "No puedes agendar una cita en una fecha pasada."
                 ));
+                break;
+            }
+
+            if ($fecha === $ahoraMexico->format('Y-m-d') && $hora <= $ahoraMexico->format('H:i')) {
+                http_response_code(400);
+                echo json_encode(array(
+                    "success" => false,
+                    "message" => "Ese horario ya pasó. Selecciona una hora disponible."
+                ));
+                break;
+            }
+
+            $idMascota = isset($_POST['id_mascota']) ? trim($_POST['id_mascota']) : '';
+            if ($idMascota === '') {
+                http_response_code(400);
+                echo json_encode(array("success" => false, "message" => "Selecciona una mascota."));
+                break;
+            }
+
+            $stmtMascota = $db->conexion()->prepare("SELECT correo_tutor FROM mascota WHERE id_mascota = ?");
+            $stmtMascota->bind_param('s', $idMascota);
+            $stmtMascota->execute();
+            $mascotaSeleccionada = $stmtMascota->get_result()->fetch_assoc();
+            $stmtMascota->close();
+            if (!$mascotaSeleccionada) {
+                http_response_code(400);
+                echo json_encode(array("success" => false, "message" => "La mascota seleccionada ya no existe."));
                 break;
             }
 
@@ -65,9 +93,10 @@ try {
                 "id_cita"            => $nuevoId,
                 "fecha"              => $fecha,
                 "hora"               => $hora,
+                "id_mascota"         => $idMascota,
                 "procedimiento"      => $_POST['procedimiento'],
-                "correo_tutor"       => $_POST['correo_tutor'],
-                "correo_veterinario" => $_POST['correo_veterinario']
+                "correo_tutor"       => $mascotaSeleccionada['correo_tutor'],
+                "correo_veterinario" => null
             ));
 
             echo json_encode(array(
@@ -78,7 +107,15 @@ try {
             break;
 
         case "listar":
-            $citas = $db->read("cita", "1 ORDER BY fecha ASC, hora ASC");
+            $sql = "SELECT c.id_cita, c.fecha, c.hora, c.procedimiento, c.id_mascota,
+                           COALESCE(NULLIF(m.nom_mascota, ''), 'Mascota no asignada') AS nom_mascota,
+                           COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.nombre, u.apellido_paterno, u.apellido_materno)), ''), 'Tutor sin nombre registrado') AS nom_tutor
+                    FROM cita c
+                    LEFT JOIN mascota m ON m.id_mascota = c.id_mascota
+                    LEFT JOIN tutor t ON t.correo_tutor = COALESCE(m.correo_tutor, c.correo_tutor)
+                    LEFT JOIN usuarios u ON u.id_usuario = t.id_usuario
+                    ORDER BY c.fecha ASC, c.hora ASC";
+            $citas = $db->readCustom($sql);
             echo json_encode($citas ? $citas : array());
             break;
 
