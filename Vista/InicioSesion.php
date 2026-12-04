@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../css/CssGlobal.css?v=20261022-1">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="../Controlador/InicioSes.js?v=20261127-1"></script>
+    <script src="../Controlador/InicioSes.js?v=20261204-2"></script>
 </head>
 
 <body class="text-center vista-inicio-sesion">

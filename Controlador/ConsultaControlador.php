@@ -25,6 +25,21 @@ function campoTextoConsulta(string $nombre): string
     return is_string($valor) ? trim($valor) : "";
 }
 
+function listaTextoConsulta(string $nombre): array
+{
+    $valores = $_POST[$nombre] ?? [];
+    if (!is_array($valores)) {
+        $valores = [$valores];
+    }
+
+    return array_map(
+        static function ($valor): string {
+            return is_string($valor) ? trim($valor) : "";
+        },
+        array_values($valores)
+    );
+}
+
 $conexion = null;
 try {
     $conexion = new PDO(
@@ -76,9 +91,9 @@ try {
         "fecha_diagnostico" => $fecha,
         "analisis_clinicos" => campoTextoConsulta("analisis_clinicos"),
         "detalles_diagnosticos" => campoTextoConsulta("detalles_diagnosticos"),
-        "nombre_medicamento" => campoTextoConsulta("nombre_medicamento"),
-        "dosis" => campoTextoConsulta("dosis"),
-        "frecuencia_administracion" => campoTextoConsulta("frecuencia_administracion"),
+        "nombre_medicamento" => listaTextoConsulta("nombre_medicamento"),
+        "dosis" => listaTextoConsulta("dosis"),
+        "frecuencia_administracion" => listaTextoConsulta("frecuencia_administracion"),
         "fecha_inicial" => campoTextoConsulta("fecha_inicial"),
         "fecha_final" => campoTextoConsulta("fecha_final"),
         "id_cita" => $idCita === "" ? null : $idCita

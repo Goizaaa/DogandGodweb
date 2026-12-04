@@ -19,7 +19,13 @@ class CorreoSeguridad {
             $mail->SMTPAuth = true;
             $mail->Username = $usuario;
             $mail->Password = $clave;
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+            if ($puerto === 465) {
+                $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+            } elseif ($puerto === 587) {
+                $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+            } else {
+                throw new InvalidArgumentException('El puerto SMTP debe ser 465 o 587.');
+            }
             $mail->Port = $puerto;
             $mail->CharSet = 'UTF-8';
             $mail->setFrom($usuario, 'Veterinaria Dog&God');

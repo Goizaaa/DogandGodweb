@@ -1,6 +1,6 @@
 <?php
-// Desactivar impresión de errores HTML directos para no romper el JSON
-error_reporting(0);
+// Evitar que los errores PHP se impriman dentro de la respuesta JSON.
+error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -164,10 +164,12 @@ try {
             echo json_encode(array("success" => false, "message" => "Operación no válida"));
             break;
     }
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log('Error al procesar cita: ' . $e->getMessage());
+    http_response_code(500);
     echo json_encode(array(
         "success" => false,
-        "message" => "Error interno en el servidor: " . $e->getMessage()
+        "message" => "No se pudo procesar la cita. Verifica la conexión a la base de datos y que esté aplicada la migración de mascota."
     ));
 }
 ?>

@@ -2,7 +2,7 @@
 
 PHPMailer se instala con Composer. En la raíz del proyecto ejecuta `composer install` al preparar otra copia del sistema.
 
-El sistema usa Gmail SMTP con TLS implícito, puerto 465. `SISTEMVET_SMTP_USER` debe ser la cuenta Gmail que envía los mensajes; `SISTEMVET_SMTP_PASSWORD` debe ser su contraseña de aplicación. El código se envía al correo de la cuenta solicitante guardado en `usuarios.correo`.
+El sistema usa PHPMailer, instalado con Composer, para enviar códigos de inicio de sesión y recuperación de contraseña. El puerto 465 usa TLS implícito y el 587 usa STARTTLS. `SISTEMVET_SMTP_USER` debe ser la cuenta que envía los mensajes; `SISTEMVET_SMTP_PASSWORD` debe ser su contraseña de aplicación. El código se envía al correo de la cuenta guardado en `usuarios.correo`.
 
 Configura las variables en Windows desde una consola de PowerShell (sin incluir comillas adicionales en los valores):
 

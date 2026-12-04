@@ -63,7 +63,7 @@ class ControLogin {
         if (!$this->emitirCodigo($usuario['correo'], $usuario['nombre'], 'recuperación de contraseña')) {
             $this->responder(false, 'No se pudo enviar el código. Revisa la configuración SMTP y vuelve a intentarlo.'); return;
         }
-        $this->responder(true, 'Enviamos un código de 6 dígitos al correo de tu cuenta.');
+        $this->responder(true, 'Enviamos un código de 6 dígitos al correo de tu cuenta.', ['proposito' => 'recuperacion']);
     }
 
     public function verificarCodigo(string $codigo): void {
