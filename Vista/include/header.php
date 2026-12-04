@@ -8,5 +8,6 @@
         <a href="ConsultarCitaV.php">Citas</a>
         <a href="actualizarInv.php">Inventario</a>
         <a href="consultartutores.php">Configuración</a>
+        <a href="InicioSesion.php">Cerrar sesión</a>
     </div>
 </nav>

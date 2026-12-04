@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventario | Dog&amp;God</title>
     <script src="https://www.gstatic.com/charts/loader.js" defer></script>
-    <script src="../Controlador/cntrlInv.js?v=20261202-1" defer></script>
+    <script src="../Controlador/cntrlInv.js?v=20261204-1" defer></script>
     <script src="../Controlador/paginacionTablas.js?v=20261013-2" defer></script>
     <link rel="stylesheet" href="../css/CssGlobal.css?v=20261202-1">
 </head>
@@ -149,16 +149,18 @@
     <form action="" id="form-agregar-producto" class="tabla-modal-formulario">
         <div class="tabla-modal-campo">
             <label for="AddProducto">Nombre del producto</label>
-            <input type="text" name="NewProducto" id="AddProducto">
+            <input type="text" name="NewProducto" id="AddProducto" required>
         </div>
 
         <div class="tabla-modal-campo">
             <label for="AddCategoria">Categoría del producto</label>
-            <select name="NewCategoria" id="AddCategoria">
-                <option value="NewMedicamento">Medicamento</option>
-                <option value="NewVacuna">Vacuna</option>
-                <option value="NewAlimentos">Alimentos</option>
-                <option value="NewAccesorios">Accesorios</option>
+            <select name="NewCategoria" id="AddCategoria" required>
+                <option value="">Selecciona una categoría</option>
+                <option value="Alimento">Alimento</option>
+                <option value="Medicamento">Medicamento</option>
+                <option value="Accesorio">Accesorio</option>
+                <option value="Higiene">Higiene</option>
+                <option value="Suplemento">Suplemento</option>
             </select>
         </div>
 
@@ -166,30 +168,30 @@
             <label for="AddPrecio">Precio</label>
             <div class="input-moneda">
                 <span>$</span>
-                <input type="number" step="0.01" min="0" name="NewPrecio" id="AddPrecio" placeholder="0.00">
+                <input type="number" step="0.01" min="0" name="NewPrecio" id="AddPrecio" placeholder="0.00" required>
             </div>
         </div>
 
         <div class="tabla-modal-campo">
             <label for="AddMarca">Marca</label>
-            <input type="text" name="NewMarca" id="AddMarca">
+            <input type="text" name="NewMarca" id="AddMarca" required>
         </div>
 
         <div class="tabla-modal-campo">
             <label for="AddCantidad">Cantidad</label>
-            <input type="number" min="0" name="NewCantidad" id="AddCantidad">
+            <input type="number" min="0" step="1" name="NewCantidad" id="AddCantidad" required>
         </div>
 
         <div class="tabla-modal-campo">
             <label for="AddCosto">Costo</label>
             <div class="input-moneda">
                 <span>$</span>
-                <input type="number" step="0.01" min="0" name="NewCosto" id="AddCosto" placeholder="0.00">
+                <input type="number" step="0.01" min="0" name="NewCosto" id="AddCosto" placeholder="0.00" required>
             </div>
         </div>
 
         <div class="tabla-modal-acciones">
-            <button class="tabla-modal-guardar" type="button">Agregar producto</button>
+            <button class="tabla-modal-guardar" type="submit">Agregar producto</button>
             <button class="tabla-modal-secundario" id="cancelar-modal-agregar-producto" type="button">Cancelar</button>
         </div>
     </form>

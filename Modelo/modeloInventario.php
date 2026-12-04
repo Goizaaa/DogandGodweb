@@ -25,6 +25,62 @@ switch ($opc) {
         echo json_encode($result);
         exit();
 
+    case "agregar":
+        $nombre = trim($_POST['NewProducto'] ?? '');
+        $categoria = trim($_POST['NewCategoria'] ?? '');
+        $precio = $_POST['NewPrecio'] ?? '';
+        $marca = trim($_POST['NewMarca'] ?? '');
+        $cantidad = $_POST['NewCantidad'] ?? '';
+        $costo = $_POST['NewCosto'] ?? '';
+
+        if ($nombre === '' || $categoria === '' || $marca === ''
+            || !is_numeric($precio) || (float)$precio < 0
+            || filter_var($cantidad, FILTER_VALIDATE_INT) === false || (int)$cantidad < 0
+            || !is_numeric($costo) || (float)$costo < 0) {
+            echo json_encode(["status" => "error", "message" => "Completa los datos del producto correctamente."]);
+            exit();
+        }
+
+        $conexion = $db->conexion();
+        $conexion->begin_transaction();
+
+        $resultado = $conexion->query(
+            "SELECT id_producto FROM producto WHERE id_producto LIKE 'P%'"
+        );
+        $siguiente = 1;
+        if ($resultado) {
+            while ($fila = $resultado->fetch_assoc()) {
+                if (preg_match('/^P(\d+)$/', $fila['id_producto'], $coincidencias)) {
+                    $siguiente = max($siguiente, (int)$coincidencias[1] + 1);
+                }
+            }
+            $resultado->free();
+        }
+
+        $id = 'P' . str_pad((string)$siguiente, 3, '0', STR_PAD_LEFT);
+        $precio = (float)$precio;
+        $cantidad = (int)$cantidad;
+        $costo = (float)$costo;
+
+        $stmt = $conexion->prepare(
+            "INSERT INTO producto
+             (id_producto, nom_producto, precio_prod, categoria_prod, marca_prod, Stock_prod, costo_prod)
+             VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param('ssdssid', $id, $nombre, $precio, $categoria, $marca, $cantidad, $costo);
+        $ok = $stmt->execute();
+        $error = $stmt->error;
+        $stmt->close();
+
+        if ($ok) {
+            $conexion->commit();
+            echo json_encode(["status" => "success", "message" => "Producto agregado correctamente.", "id_producto" => $id]);
+        } else {
+            $conexion->rollback();
+            echo json_encode(["status" => "error", "message" => "No se pudo agregar el producto." . ($error !== '' ? " $error" : '')]);
+        }
+        exit();
+
     case "editar":
         $id = trim($_POST['id_producto'] ?? '');
         $nombre = trim($_POST['NewProducto'] ?? '');

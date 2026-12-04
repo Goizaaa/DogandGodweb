@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCerrarEdicion = document.querySelector("#cerrar-modal-editar-producto");
     const btnCancelarEdicion = document.querySelector("#cancelar-modal-editar-producto");
     const modalAgregarProducto = document.querySelector("#modal-agregar-producto");
+    const formularioAgregarProducto = document.querySelector("#form-agregar-producto");
+    const btnGuardarAgregar = formularioAgregarProducto?.querySelector(".tabla-modal-guardar");
     const btnAbrirAgregar = document.querySelector("#abrir-modal-agregar-producto");
     const btnCerrarAgregar = document.querySelector("#cerrar-modal-agregar-producto");
     const btnCancelarAgregar = document.querySelector("#cancelar-modal-agregar-producto");
@@ -244,6 +246,39 @@ document.addEventListener("DOMContentLoaded", () => {
             if (evento.target === modalAgregarProducto) modalAgregarProducto.close();
         });
     }
+
+    formularioAgregarProducto?.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        if (!formularioAgregarProducto.reportValidity()) return;
+
+        const valores = new FormData(formularioAgregarProducto);
+        valores.append("opc", "agregar");
+        if (btnGuardarAgregar) btnGuardarAgregar.disabled = true;
+
+        try {
+            const respuesta = await fetch("../Modelo/modeloInventario.php", {
+                method: "POST",
+                body: valores
+            });
+            const resultado = await respuesta.json();
+            if (resultado.status !== "success") {
+                throw new Error(resultado.message || "No se pudo agregar el producto.");
+            }
+
+            formularioAgregarProducto.reset();
+            modalAgregarProducto.close();
+            await mostrarAviso("success", "Producto agregado", resultado.message);
+            cargarInventario();
+        } catch (error) {
+            mostrarAviso(
+                "error",
+                "No se pudo agregar",
+                error.message || "Ocurrió un error al agregar el producto."
+            );
+        } finally {
+            if (btnGuardarAgregar) btnGuardarAgregar.disabled = false;
+        }
+    });
 
     // Cargar la lista al iniciar
     cargarInventario();
