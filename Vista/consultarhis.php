@@ -68,6 +68,7 @@
             <article class="historial-seccion" id="consultas" hidden>
                 <div class="historial-seccion-cabecera">
                     <h2>Consultas realizadas</h2>
+                    <button class="btn-nuevo" type="button" id="btnExcelConsultas">Exportar Excel</button>
                     <button class="btn-nuevo" type="button" id="btnPdfConsultas">Descargar PDF</button>
                     <button class="btn-nuevo" type="button" id="btnRegistrarConsulta">Registrar consulta</button>
                 </div>
@@ -335,6 +336,7 @@
     </dialog>
 
 </body>
+
 
 </html>
 

@@ -322,4 +322,12 @@ let listaConsultasActual = [];
         form.submit();
         form.remove();
     });
+
+    document.getElementById("btnExcelConsultas")?.addEventListener("click", () => {
+        if (!idMascota) {
+            alert("No se encontró el ID de la mascota.");
+            return;
+        }
+        window.location.href = `../Controlador/reporteConsultasExcel.php?id_mascota=${encodeURIComponent(idMascota)}`;
+    });
 });
